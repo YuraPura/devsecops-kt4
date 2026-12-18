@@ -1,0 +1,22 @@
+name: Kubernetes
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: go install sigs.k8s.io/kind@v0.27.0
+      - run: |
+          export PATH="$(go env GOPATH)/bin:$PATH"
+          bash run.sh
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add report.md
+          git diff --cached --quiet || git commit -m report
+          git push
